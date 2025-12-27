@@ -1,0 +1,65 @@
+# See https://docs.github.com/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
+
+# OS / system
+.DS_Store
+Thumbs.db
+.swp
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environments
+.venv/
+venv/
+
+# Environment files
+.env
+.env.*
+*.env
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+coverage/
+tmp/
+out-tsc/
+bazel-out/
+npmlog.txt
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Build/test artifacts
+libpeerconnection.log
+testem.log
+.sass-cache/
+.history/
+typings/
+__screenshots__/
+
+# Model weights / large artifacts
+*.pt
+*.pth
+runs/
+
+# Datasets (kept locally only)
+ai_model/Dental OPG XRAY Dataset/
+ai_model/Dental_XRay_diseaseSegmentation*/
+dataset/
+datasets/
+data/
+
+# IDEs / editors
+.vscode/
+.idea/
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace

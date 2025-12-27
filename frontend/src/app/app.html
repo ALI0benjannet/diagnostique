@@ -1,0 +1,324 @@
+<!-- ============================================ -->
+<!-- DENTAL AI DETECTOR - Main Template -->
+<!-- Modern Medical Dashboard UI -->
+<!-- ============================================ -->
+
+<div class="app-container">
+  <!-- Header -->
+  <header class="header">
+    <div class="header-content">
+      <div class="logo">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2C8.5 2 6 4.5 6 7c0 1.5.5 2.5 1 3.5.5 1 1 2 1 3.5 0 2.5 1.5 4 3 5 .5.5 1 1 1 2v1h2v-1c0-1 .5-1.5 1-2 1.5-1 3-2.5 3-5 0-1.5.5-2.5 1-3.5.5-1 1-2 1-3.5 0-2.5-2.5-5-6-5z"/>
+            <circle cx="9" cy="8" r="1"/>
+            <circle cx="15" cy="8" r="1"/>
+          </svg>
+        </div>
+        <div class="logo-text">
+          <h1>{{ translate('Dental AI') }}</h1>
+          <span class="logo-subtitle">{{ translate('Intelligent Radiographic Analysis') }}</span>
+        </div>
+      </div>
+      
+      <div class="header-right">
+        <div class="header-language">
+       
+          <select id="lang-select" class="header-lang-select" [(ngModel)]="selectedLanguage" (ngModelChange)="changeLanguage($event)" [attr.aria-label]="translate('Language')">
+            <option value="fr">🇫🇷 Français</option>
+            <option value="en">🇬🇧 English</option>
+            <option value="ar">🇸🇦 العربية</option>
+          </select>
+         
+        </div>
+
+        <div class="status-badge" [class.online]="serverStatus() === 'online'" [class.offline]="serverStatus() === 'offline'">
+          <span class="status-dot"></span>
+          <span class="status-text">
+            @if (serverStatus() === 'online') { {{ translate('Server Connected') }} }
+            @else if (serverStatus() === 'offline') { {{ translate('Server Disconnected') }} }
+            @else { {{ translate('Checking...') }} }
+          </span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <div class="content-grid">
+      
+      <!-- Upload Section -->
+      <section class="upload-section card">
+        <div class="card-header">
+          <div class="card-icon upload-icon-bg">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+          </div>
+          <div>
+            <h2>{{ translate('Upload Radiograph') }}</h2>
+            <p>{{ translate('Drag or select an image') }}</p>
+          </div>
+        </div>
+
+        <div 
+          class="dropzone" 
+          [class.dragover]="isDragOver()"
+          [class.has-file]="previewUrl()"
+          (dragover)="onDragOver($event)"
+          (dragleave)="onDragLeave($event)"
+          (drop)="onDrop($event)"
+          (click)="triggerFileInput()"
+          role="button"
+          tabindex="0"
+          (keydown.enter)="triggerFileInput()"
+          (keydown.space)="triggerFileInput()"
+          [attr.aria-label]="translate('Dropzone aria')">
+          
+          <input 
+            #fileInput
+            type="file" 
+            accept="image/*" 
+            (change)="onFileSelected($event)"
+            class="file-input"
+            aria-hidden="true">
+          
+          @if (!previewUrl()) {
+            <div class="dropzone-content">
+              <div class="dropzone-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <rect x="3" y="3" width="18" height="18" rx="2"/>
+                  <circle cx="8.5" cy="8.5" r="1.5"/>
+                  <path d="M21 15l-5-5L5 21"/>
+                </svg>
+              </div>
+              <p class="dropzone-text">{{ translate('Click or drag a dental radiograph here') }}</p>
+              <p class="dropzone-hint">{{ translate('Supported formats') }}</p>
+            </div>
+          } @else {
+            <div class="preview-container">
+              <img [src]="previewUrl()" [attr.alt]="translate('Preview Image')" class="preview-image">
+              <div class="preview-overlay">
+                <span class="preview-filename">{{ selectedFile()?.name }}</span>
+              </div>
+            </div>
+          }
+        </div>
+
+        @if (error()) {
+          <div class="error-message" role="alert">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" y1="8" x2="12" y2="12"/>
+              <line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+            <span>{{ error() }}</span>
+          </div>
+        }
+
+        <div class="action-buttons">
+          <button 
+            class="btn btn-primary btn-lg"
+            [disabled]="!selectedFile() || isLoading() || serverStatus() !== 'online'"
+            (click)="analyzeImage()">
+            @if (isLoading()) {
+              <span class="spinner"></span>
+              {{ translate('Analyzing...') }}
+            } @else {
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"/>
+                <path d="M21 21l-4.35-4.35"/>
+              </svg>
+              {{ translate('Analyze') }}
+            }
+          </button>
+          
+          @if (previewUrl()) {
+            <button class="btn btn-secondary" (click)="resetAnalysis()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                <path d="M3 3v5h5"/>
+              </svg>
+              {{ translate('Clear') }}
+            </button>
+          }
+        </div>
+      </section>
+
+      <!-- Results Section -->
+      <section class="results-section card">
+        <div class="card-header">
+          <div class="card-icon results-icon-bg">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="16" y1="13" x2="8" y2="13"/>
+              <line x1="16" y1="17" x2="8" y2="17"/>
+              <polyline points="10 9 9 9 8 9"/>
+            </svg>
+          </div>
+          <div>
+            <h2>{{ translate('Analysis Results') }}</h2>
+            <p>{{ translate('Detection and annotations') }}</p>
+          </div>
+        </div>
+
+        <div class="result-display">
+          @if (isLoading()) {
+            <div class="loading-state">
+              <div class="loading-spinner"></div>
+              <p>{{ translate('AI analysis in progress...') }}</p>
+              <p class="loading-hint">{{ translate('The model is examining the radiograph') }}</p>
+            </div>
+          } @else if (resultImage()) {
+            <div class="result-image-container animate-fade-in">
+              <img [src]="resultImage()" [attr.alt]="translate('Analysis Result')" class="result-image">
+            </div>
+          } @else {
+            <div class="empty-state">
+              <div class="empty-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <rect x="3" y="3" width="18" height="18" rx="2"/>
+                  <path d="M12 8v8"/>
+                  <path d="M8 12h8"/>
+                </svg>
+              </div>
+              <p class="empty-title">{{ translate('No analysis performed') }}</p>
+              <p class="empty-hint">{{ translate('Upload a radiograph and click "Analyze"') }}</p>
+            </div>
+          }
+        </div>
+      </section>
+    </div>
+
+    <!-- Statistics Section -->
+    @if (hasResults()) {
+      <section class="stats-section animate-slide-up">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon detections-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                <polyline points="22 4 12 14.01 9 11.01"/>
+              </svg>
+            </div>
+            <div class="stat-content">
+              <span class="stat-value">{{ totalDetections() }}</span>
+              <span class="stat-label">{{ translate('Total Detections') }}</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon confidence-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+              </svg>
+            </div>
+            <div class="stat-content">
+              <span class="stat-value">{{ averageConfidence() | number:'1.1-1' }}%</span>
+              <span class="stat-label">{{ translate('Average Confidence') }}</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon time-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12 6 12 12 16 14"/>
+              </svg>
+            </div>
+            <div class="stat-content">
+              <span class="stat-value">{{ analysisTime() }}{{ translate('ms') }}</span>
+              <span class="stat-label">{{ translate('Analysis time') }}</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon classes-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                <line x1="2" y1="10" x2="22" y2="10"/>
+              </svg>
+            </div>
+            <div class="stat-content">
+              <span class="stat-value">{{ Object.keys(groupedDetections()).length }}</span>
+              <span class="stat-label">{{ translate('Types Detected') }}</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Detections List -->
+      <section class="detections-section card animate-slide-up">
+        <div class="card-header">
+          <div class="card-icon list-icon-bg">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="8" y1="6" x2="21" y2="6"/>
+              <line x1="8" y1="12" x2="21" y2="12"/>
+              <line x1="8" y1="18" x2="21" y2="18"/>
+              <line x1="3" y1="6" x2="3.01" y2="6"/>
+              <line x1="3" y1="12" x2="3.01" y2="12"/>
+              <line x1="3" y1="18" x2="3.01" y2="18"/>
+            </svg>
+          </div>
+          <div>
+            <h2>{{ translate('Detection Details') }}</h2>
+            <p>{{ translate('Complete list of identified elements') }}</p>
+          </div>
+        </div>
+
+        <div class="detections-grid">
+          @for (detection of detections(); track $index) {
+            <div class="detection-card" [class]="'confidence-' + getConfidenceClass(detection.confidence)">
+              <div class="detection-icon">{{ getClassIcon(detection.class) }}</div>
+              <div class="detection-info">
+                <span class="detection-class">{{ translate(detection.class) }}</span>
+                <div class="confidence-bar">
+                  <div class="confidence-fill" [style.width.%]="detection.confidence * 100"></div>
+                </div>
+              </div>
+              <div class="detection-confidence">
+                {{ (detection.confidence * 100) | number:'1.1-1' }}%
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- Grouped Summary -->
+        <div class="detections-summary">
+          <h3>{{ translate('Summary by Category') }}</h3>
+          <div class="summary-chips">
+            @for (item of Object.entries(groupedDetections()); track item[0]) {
+              <div class="summary-chip">
+                <span class="chip-icon">{{ getClassIcon(item[0]) }}</span>
+                <span class="chip-label">{{ item[0] }}</span>
+                <span class="chip-count">{{ item[1].count }}</span>
+              </div>
+            }
+          </div>
+        </div>
+      </section>
+    }
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+        <div class="footer-content">
+      <div class="footer-top">
+        <p>{{ translate('Footer Text') }}</p>
+        <div class="footer-language">
+          <select id="footer-lang-select" class="footer-lang-select" [(ngModel)]="selectedLanguage" (ngModelChange)="changeLanguage($event)" [attr.aria-label]="translate('Language')">
+            <option value="fr">🇫🇷 Français</option>
+            <option value="en">🇬🇧 English</option>
+            <option value="ar">🇸🇦 العربية</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+
