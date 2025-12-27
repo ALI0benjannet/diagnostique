@@ -50,6 +50,7 @@ runs/
 # Datasets (kept locally only)
 ai_model/Dental OPG XRAY Dataset/
 ai_model/Dental_XRay_diseaseSegmentation*/
+ai_model/data.zip
 dataset/
 datasets/
 data/

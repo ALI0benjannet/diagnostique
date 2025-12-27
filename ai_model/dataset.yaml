@@ -1,0 +1,13 @@
+path: c:\Users\moame\OneDrive\Desktop\diagnostique dentaire\ai_model\Dental OPG XRAY Dataset\Dental OPG (Object Detection)\Augmented Dataset
+train: train/images
+val: valid/images
+test: test/images
+
+# Classes
+names:
+  0: BDC-BDR
+  1: Caries
+  2: Fractured Teeth
+  3: Healthy Teeth
+  4: Impacted teeth
+  5: Infection
