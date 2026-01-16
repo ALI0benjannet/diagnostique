@@ -22,6 +22,9 @@ export class TranslationService {
     'Fractured Teeth': { en: 'Fractured Teeth', fr: 'Dents Cassées', ar: 'الأسنان المكسورة' },
     'Healthy Teeth': { en: 'Healthy Teeth', fr: 'Dents Saines', ar: 'الأسنان السليمة' },
     'Impacted teeth': { en: 'Impacted teeth', fr: 'Dents Incluses', ar: 'الأسنان المطمورة' },
+    // Lower/singular form sometimes returned by the model/UI
+    'impacted tooth': { en: 'Impacted tooth', fr: 'Dent Incluse', ar: 'السن المطمور' },
+    'Impacted tooth': { en: 'Impacted tooth', fr: 'Dent Incluse', ar: 'السن المطمور' },
     'Infection': { en: 'Infection', fr: 'Infection', ar: 'العدوى' },
     'BDC-BDR': { en: 'BDC-BDR', fr: 'BDC-BDR', ar: 'BDC-BDR' },
     'Filling': { en: 'Filling', fr: 'Obturation', ar: 'الحشوة' },
@@ -94,12 +97,13 @@ export class TranslationService {
 
   translate(key: string): string {
     const lang = this.currentLanguage();
-    const translation = this.classTranslations[key] || this.uiTranslations[key];
+    const normalizedKey = key?.trim();
+    const translation = this.classTranslations[normalizedKey] || this.uiTranslations[normalizedKey];
     if (translation) {
       return translation[lang];
     }
     // Fallback: return the key as-is if not found
-    return key;
+    return normalizedKey;
   }
 
   // Translate detection class names
